@@ -1,0 +1,45 @@
+---
+- name: Practica Ansible Docker
+  hosts: docker
+  gather_facts: yes
+
+  tasks:
+
+    - name: Mostrar nombre del host
+      debug:
+        msg: "Servidor: {{ inventory_hostname }}"
+
+    - name: Mostrar sistema operativo
+      debug:
+        msg: "Sistema operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Crear directorio ansible-demo
+      file:
+        path: /tmp/ansible-demo
+        state: directory
+
+    - name: Crear archivo info.txt
+      file:
+        path: /tmp/ansible-demo/info.txt
+        state: touch
+
+    - name: Escribir informacion del servidor
+      copy:
+        dest: /tmp/ansible-demo/info.txt
+        content: |
+          Servidor: {{ inventory_hostname }}
+          Sistema operativo: {{ ansible_distribution }}
+
+    - name: Crear directorios mediante loop
+      file:
+        path: "/tmp/ansible-demo/{{ item }}"
+        state: directory
+      loop:
+        - logs
+        - backup
+        - config
+
+    - name: Mensaje solo para Ubuntu
+      debug:
+        msg: "El servidor esta ejecutando Ubuntu"
+      when: ansible_distribution == "Ubuntu"
